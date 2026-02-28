@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Machine Learning - Lecture 04</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            🧠 <span>Behavioral</span> intelligence Engine
+        </div>
+        <nav class="nav-links">
+            <a href="/" class="active">Current Lecture</a>
+            <a href="/dashboard">Risk Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1>Advanced Machine Learning: Neural Architectures</h1>
+        <p class="text-secondary">Lecture 04 • Dr. Alan Turing • 45 mins remaining</p>
+
+        <div class="glass-panel">
+            <div class="video-wrapper">
+                <div id="ytplayer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></div>
+            </div>
+
+            <script>
+                // Load the IFrame Player API code asynchronously.
+                var tag = document.createElement('script');
+                tag.src = "https://www.youtube.com/iframe_api";
+                var firstScriptTag = document.getElementsByTagName('script')[0];
+                firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+                var player;
+                window.isVideoPlaying = false;
+
+                function onYouTubeIframeAPIReady() {
+                    player = new YT.Player('ytplayer', {
+                        videoId: 'aircAruvnKk',
+                        playerVars: {
+                            'playsinline': 1
+                        },
+                        events: {
+                            'onStateChange': onPlayerStateChange
+                        }
+                    });
+                }
+
+                function onPlayerStateChange(event) {
+                    if (event.data == YT.PlayerState.PLAYING) {
+                        window.isVideoPlaying = true;
+                    } else {
+                        window.isVideoPlaying = false;
+                        // Reset lastMoveTime when paused so we don't instantly trigger idle,
+                        // assuming there's a reference to lastMoveTime in tracker.js
+                        if (typeof lastMoveTime !== 'undefined') {
+                            lastMoveTime = Date.now();
+                        }
+                    }
+                }
+            </script>
+        </div>
+    </main>
+
+    <div class="status-pill">
+        <div class="status-dot" id="trackerStatusDot"></div>
+        <span id="trackerStatusText">Micro-Behavior Tracker Active</span>
+    </div>
+
+    <!-- Tracker Script -->
+    <script src="{{ url_for('static', filename='js/tracker.js') }}"></script>
+</body>
+
+</html>

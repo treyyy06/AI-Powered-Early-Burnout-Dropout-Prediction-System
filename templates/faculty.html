@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Intelligence Dashboard</title>
+    <!-- Tailwind CSS (via CDN for simplicity) -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        }
+
+        .glass-panel {
+            background: rgba(22, 27, 34, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body class="p-6">
+
+    <header class="flex justify-between items-center mb-8 border-b border-gray-700 pb-4">
+        <div>
+            <h1 class="text-3xl font-bold text-white flex items-center">
+                <span class="mr-3">🏛️</span> Faculty Intelligence Dashboard
+            </h1>
+            <p class="text-gray-400 mt-1">Course: CS-401 (Machine Learning Aggregation)</p>
+        </div>
+        <div class="flex items-center space-x-4">
+            <div class="text-right">
+                <div class="text-xs text-gray-500 uppercase tracking-wider">Total Enrolled</div>
+                <div class="text-2xl font-bold text-blue-400" id="totalStudents">--</div>
+            </div>
+            <a href="/dashboard"
+                class="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded text-sm text-gray-300 transition-colors">Switch
+                to Student View</a>
+        </div>
+    </header>
+
+    <!-- Top Row: Heatmap & Clusters -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+
+        <!-- Risk Stage Distribution (Heatmap equivalent) -->
+        <div class="glass-panel p-6">
+            <h2 class="text-lg font-semibold text-white mb-4">Course Risk Distribution (Burnout Stages)</h2>
+            <div class="relative h-64">
+                <canvas id="riskDistributionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Student Archetypes (Clustering) -->
+        <div class="glass-panel p-6">
+            <h2 class="text-lg font-semibold text-white mb-4">Behavioral Archetypes (K-Means)</h2>
+            <div class="relative h-64">
+                <canvas id="clusterDistributionChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Row: Drop-off Timeline -->
+    <div class="glass-panel p-6 w-full mb-6">
+        <h2 class="text-lg font-semibold text-white mb-1">Longitudinal Drop-off Timeline</h2>
+        <p class="text-sm text-gray-400 mb-4">Tracking average class risk and engagement decay across sequential
+            lectures.</p>
+
+        <div class="relative h-72">
+            <canvas id="timelineChart"></canvas>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/faculty_data')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('totalStudents').textContent = data.total_students;
+
+                    renderRiskDistribution(data.risk_stages_distribution);
+                    renderClusterDistribution(data.cluster_distribution);
+                    renderTimeline(data.dropoff_timeline);
+                })
+                .catch(err => console.error("Error fetching faculty data:", err));
+        });
+
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: '#c9d1d9' } }
+            }
+        };
+
+        function renderRiskDistribution(stages) {
+            const ctx = document.getElementById('riskDistributionChart').getContext('2d');
+
+            // Map keys to specific colors (Gradient from green to red)
+            const stageColors = {
+                "Healthy": "#238636", // green
+                "Mild Stress": "#8957e5", // purple
+                "Engagement Dropping": "#d29922", // yellow
+                "High Burnout Risk": "#f85149", // orange-red
+                "Critical Disengagement": "#da3633" // bright red
+            };
+
+            // Filter out 'Unknown' or negligible
+            const labels = ["Healthy", "Mild Stress", "Engagement Dropping", "High Burnout Risk", "Critical Disengagement"];
+            const values = labels.map(l => stages[l] || 0);
+            const bgColors = labels.map(l => stageColors[l]);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Student Count',
+                        data: values,
+                        backgroundColor: bgColors,
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    ...chartOptions,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#8b949e' },
+                            grid: { color: '#30363d' }
+                        },
+                        x: {
+                            ticks: { color: '#8b949e' },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderClusterDistribution(clusters) {
+            const ctx = document.getElementById('clusterDistributionChart').getContext('2d');
+
+            // Exclude 'Unknown' if possible
+            let labels = Object.keys(clusters).filter(k => k !== "Unknown");
+            if (labels.length === 0) labels = ["Analyzing Data..."];
+            let values = labels.map(l => clusters[l] || 0);
+            if (values.every(v => v === 0)) values = [1]; // dummy display
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: [
+                            'rgba(56, 139, 253, 0.8)', // blue
+                            'rgba(210, 153, 34, 0.8)',  // yellow
+                            'rgba(248, 81, 73, 0.8)',   // red
+                            'rgba(137, 87, 229, 0.8)'   // purple
+                        ],
+                        borderColor: '#0d1117',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    ...chartOptions,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#c9d1d9' } }
+                    }
+                }
+            });
+        }
+
+        function renderTimeline(timeline) {
+            const ctx = document.getElementById('timelineChart').getContext('2d');
+
+            const labels = timeline.map(t => t.lecture_id);
+            const riskValues = timeline.map(t => t.average_risk);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Average Class Risk (0-100)',
+                        data: riskValues,
+                        borderColor: '#f85149',
+                        backgroundColor: 'rgba(248, 81, 73, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#f85149',
+                        pointBorderColor: '#0d1117',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    ...chartOptions,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { color: '#8b949e' },
+                            grid: { color: '#30363d' }
+                        },
+                        x: {
+                            ticks: { color: '#8b949e' },
+                            grid: { color: '#30363d', borderDash: [5, 5] }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function (context) {
+                                    const students = timeline[context.dataIndex].student_count;
+                                    return `Based on ${students} sessions`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

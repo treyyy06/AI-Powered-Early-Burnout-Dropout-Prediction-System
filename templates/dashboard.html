@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Dashboard - Behavioral Analytics System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            🧠 <span>Behavioral</span> Intelligence Engine
+        </div>
+        <nav class="nav-links">
+            <a href="/">Current Lecture</a>
+            <a href="/dashboard" class="active">Risk Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <div>
+                <h1>Real-Time Risk Analysis Dashboard</h1>
+                <p>Monitoring hybrid macro/micro signals for Student ID: #88219</p>
+            </div>
+            <div>
+                <button id="resetBtn" class="btn btn-outline">Reset Tracking Session</button>
+            </div>
+        </div>
+
+        <div class="dashboard-metrics">
+            <div class="glass-panel metric-card">
+                <div class="metric-label">Final Risk Score</div>
+                <div class="metric-value" id="finalRiskVal">--</div>
+                <div id="riskCategory" style="font-weight: 600;">Calculating...</div>
+            </div>
+            <div class="glass-panel metric-card">
+                <div class="metric-label">Dropout Probability</div>
+                <div class="metric-value" id="dropoutProbVal">--%</div>
+            </div>
+
+            <div class="glass-panel metric-card">
+                <div class="metric-label">Cognitive Stability</div>
+                <div class="metric-value" id="csiVal" style="color: #a371f7;">--</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Index Based on Variance</div>
+            </div>
+
+            <div class="glass-panel metric-card">
+                <div class="metric-label">ML Profile Cluster</div>
+                <div class="metric-value" id="clusterVal" style="font-size: 1.2rem; margin: 20px 0; color: #58a6ff;">
+                    Detecting...</div>
+            </div>
+
+            <div class="glass-panel metric-card"
+                style="grid-column: span 2; background: rgba(56, 139, 253, 0.1); border-color: rgba(56, 139, 253, 0.4);">
+                <div class="metric-label" style="color: #58a6ff;">AI Study Coach (Active Intervention)</div>
+                <div id="interventionRec"
+                    style="margin-top: 15px; color: var(--text-primary); font-size: 1.1rem; line-height: 1.5;">
+                    Monitoring behavior...</div>
+            </div>
+
+            <div class="glass-panel metric-card"
+                style="grid-column: span 2; background: rgba(248, 81, 73, 0.1); border-color: rgba(248, 81, 73, 0.4);">
+                <div class="metric-label" style="color: #ff7b72;">Early Drift Detection (Rolling Variance)</div>
+                <div id="driftWarning"
+                    style="margin-top: 15px; color: var(--text-primary); font-size: 1.1rem; line-height: 1.5;">
+                    Analyzing historical baseline...</div>
+            </div>
+        </div>
+
+        <div class="glass-panel" style="margin-bottom: 24px;">
+            <h3>Longitudinal Behavioral Profile (Last 10 Sessions)</h3>
+            <p class="text-secondary" style="font-size: 0.9rem; margin-bottom: 20px;">Tracking risk and cognitive
+                stability trends over time across all platforms.</p>
+            <div class="chart-container" style="height: 250px;">
+                <canvas id="longitudinalChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="glass-panel">
+                <h3>Micro-Level Behavioral Signals (Real-Time)</h3>
+                <p class="text-secondary" style="font-size: 0.9rem; margin-bottom: 20px;">Live cognitive disengagement
+                    indicators from current lecture session.</p>
+
+                <div
+                    style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; margin-bottom: 15px;">
+                    <span>Tab Switch Count</span>
+                    <strong id="tabSwitches">0</strong>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; margin-bottom: 15px;">
+                    <span>Accumulated Idle Time</span>
+                    <strong id="idleTime">0s</strong>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; margin-bottom: 15px;">
+                    <span>Effective Learning Time</span>
+                    <strong id="learningTime">0s</strong>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; margin-bottom: 15px; padding-left: 10px;">
+                    <span style="color: #58a6ff;">🔵 Video Watching</span>
+                    <strong id="videoPlayingTime" style="color: #58a6ff;">0s</strong>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; margin-bottom: 15px; padding-left: 10px;">
+                    <span style="color: #d29922;">🟡 Note-Taking / Active Pause</span>
+                    <strong id="noteTakingTime" style="color: #d29922;">0s</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <span>Mouse Entropy Score</span>
+                    <strong id="mouseEntropy">0</strong>
+                </div>
+
+                <div class="chart-container" style="height: 200px;">
+                    <canvas id="microChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <h3>Macro-Level Academic Signals (Simulated)</h3>
+                <p class="text-secondary" style="font-size: 0.9rem; margin-bottom: 20px;">Historical course metrics
+                    blending with real-time behaviors.</p>
+                <div class="chart-container" style="height: 250px;">
+                    <canvas id="macroChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel" style="margin-top: 24px;">
+            <h3>AI Prediction Engine Status</h3>
+            <div
+                style="height: 35px; width: 100%; border-radius: 6px; background: rgba(255,255,255,0.05); display: flex; overflow: hidden; margin-top: 15px; border: 1px solid var(--glass-border);">
+                <div
+                    style="height: 100%; width: 50%; background: rgba(31, 111, 235, 0.1); display: flex; align-items: center; padding-left: 15px; font-size: 0.85rem; color: #58a6ff;">
+                    <strong>Active Model:</strong> &nbsp; Supervised Random Forest (8 Features)
+                </div>
+                <div
+                    style="height: 100%; width: 50%; background: rgba(210, 153, 34, 0.1); display: flex; align-items: center; padding-left: 15px; font-size: 0.85rem; color: #d29922;">
+                    <strong>Model Confidence:</strong> &nbsp; <span id="mlConfidence">Waiting for data...</span>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 15px; padding: 15px; border-radius: 6px; background: rgba(163, 113, 247, 0.05); border: 1px solid rgba(163, 113, 247, 0.2);">
+                <div style="font-size: 0.9rem; color: #a371f7; margin-bottom: 8px; font-weight: 600;">
+                    SHAP Explainability: Top Factors Driving This Prediction
+                </div>
+                <ul id="shapExplanationList"
+                    style="list-style-type: none; padding: 0; margin: 0; font-size: 0.85rem; color: #c9d1d9; line-height: 1.6;">
+                    <li>Waiting for ML prediction...</li>
+                </ul>
+            </div>
+        </div>
+        </div>
+    </main>
+
+    <!-- Dashboard Script -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+
+</html>

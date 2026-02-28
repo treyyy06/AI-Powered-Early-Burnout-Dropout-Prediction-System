@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Omni-Tracker: AI Study Coach",
+  "version": "1.0",
+  "description": "Cross-platform behavioral analytics tracker for the Burnout Prediction System.",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:5000/*",
+    "http://localhost:5000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://*.coursera.org/*",
+        "*://*.udemy.com/*",
+        "*://*.edx.org/*",
+        "http://127.0.0.1:5000/*"
+      ],
+      "js": ["content.js"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Omni-Tracker Status"
+  }
+}

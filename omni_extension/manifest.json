@@ -1,0 +1,33 @@
+{
+    "manifest_version": 3,
+    "name": "Omni-Tracker Behavioral Engine",
+    "version": "1.0",
+    "description": "Cross-platform behavioral tracking for the Burnout Prediction Engine.",
+    "permissions": [
+        "activeTab",
+        "scripting"
+    ],
+    "host_permissions": [
+        "*://*.udemy.com/*",
+        "*://*.coursera.org/*",
+        "*://*.youtube.com/*",
+        "http://127.0.0.1:5000/*",
+        "http://localhost:5000/*"
+    ],
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*.udemy.com/*",
+                "*://*.coursera.org/*",
+                "*://*.youtube.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ],
+    "action": {
+        "default_popup": "popup.html"
+    }
+}
